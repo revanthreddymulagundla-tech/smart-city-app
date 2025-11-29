@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart City – Login</title>
+
+  <style>
+    body { font-family: Arial; background:#f3f4f6; margin:0; }
+    .box {
+      max-width:400px; margin:80px auto; background:white;
+      padding:30px; border-radius:12px; text-align:center;
+      box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    }
+    input {
+      width:100%; padding:12px; border-radius:8px;
+      border:1px solid #ccc; margin-top:10px;
+    }
+    button {
+      width:100%; padding:12px; border:none; margin-top:18px;
+      background:#0b69ff; color:white; border-radius:8px;
+      cursor:pointer; font-size:16px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Smart City — Login</h2>
+
+  <input type="text" id="uid" placeholder="Enter ID" required>
+  <input type="password" id="pwd" placeholder="Enter Password" required>
+
+  <button onclick="loginNow()">Login</button>
+</div>
+
+<script>
+function loginNow() {
+  // No checking — direct admin entry
+  sessionStorage.setItem("sc_session", JSON.stringify({
+    name: "Admin",
+    role: "admin"
+  }));
+
+  window.location.href = "admin.html";
+}
+</script>
+
+</body>
+</html>

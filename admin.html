@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Smart City — Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<script>
+// Redirect to login if not logged in
+(function(){
+  const sess = JSON.parse(sessionStorage.getItem('sc_session') || 'null');
+  if(!sess){ location.href = 'index.html'; }
+})();
+</script>
+
+<style>
+  body{font-family:Arial;background:#f3f4f6;margin:0;}
+  .wrap{max-width:1100px;margin:20px auto;padding:20px;}
+  .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+  .top-buttons{display:flex;gap:15px;}
+  .btn{padding:10px 16px;border:none;border-radius:8px;cursor:pointer;color:white;font-size:15px;}
+  .btn-blue{background:#0b69ff;}
+  .btn-green{background:#10b981;}
+  .btn-red{background:#ef4444;}
+  .card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 5px 20px rgba(0,0,0,0.06);}
+  label{margin-top:10px;display:block;}
+  input,textarea,select{
+    width:100%;padding:10px;border-radius:8px;border:1px solid #d8dbe2;margin-top:5px;
+  }
+  .list-item{
+    padding:12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:10px;
+    display:flex;justify-content:space-between;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <h2>Admin Dashboard</h2>
+    <div class="top-buttons">
+      <button class="btn btn-green" onclick="gotoUser()">Switch to User</button>
+      <button class="btn btn-red" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- CITY INFO -->
+  <div class="card">
+    <h3>Add / Edit City Info</h3>
+
+    <input type="hidden" id="cid">
+
+    <label>Name</label>
+    <input id="cname" placeholder="City service name">
+
+    <label>Type</label>
+    <select id="ctype">
+      <option>Public Service</option>
+      <option>Infrastructure</option>
+      <option>Amenity</option>
+    </select>
+
+    <label>Description</label>
+    <textarea id="cdesc" rows="3"></textarea>
+
+    <label>Contact</label>
+    <input id="ccontact" placeholder="phone or email">
+
+    <button class="btn btn-blue" onclick="saveCity()">Save</button>
+    <button class="btn btn-red" onclick="resetForm()">Clear</button>
+  </div>
+
+  <!-- CITY RECORDS -->
+  <div class="card">
+    <h3>City Records</h3>
+    <div id="cityList"></div>
+  </div>
+
+  <!-- ISSUES -->
+  <div class="card">
+    <h3>Reported Issues</h3>
+    <div id="issueList"></div>
+  </div>
+
+</div>
+
+<script>
+// storage helpers
+function getCities(){ return JSON.parse(localStorage.getItem("cities")||"[]"); }
+function saveCities(x){ localStorage.setItem("cities",JSON.stringify(x)); }
+function getIssues(){ return JSON.parse(localStorage.getItem("issues")||"[]"); }
+function saveIssues(x){ localStorage.setItem("issues",JSON.stringify(x)); }
+
+// save city
+function saveCity(){
+  let id=document.getElementById("cid").value;
+  let name=document.getElementById("cname").value;
+  let type=document.getElementById("ctype").value;
+  let desc=document.getElementById("cdesc").value;
+  let contact=document.getElementById("ccontact").value;
+
+  let list=getCities();
+
+  if(id){
+    let i=list.findIndex(x=>x.id==id);
+    list[i]={id,name,type,desc,contact};
+  } else {
+    list.push({id:Date.now(),name,type,desc,contact});
+  }
+  saveCities(list);
+  resetForm();
+  renderCities();
+}
+
+// show cities
+function renderCities(){
+  let area=document.getElementById("cityList");
+  let list=getCities();
+  area.innerHTML="";
+
+  list.forEach(c=>{
+    area.innerHTML+=`
+      <div class="list-item">
+        <div>
+          <b>${c.name}</b><br>
+          <small>${c.type}</small><br>
+          <small>${c.contact}</small>
+          <p>${c.desc}</p>
+        </div>
+        <div>
+          <button class="btn btn-blue" onclick="editCity('${c.id}')">Edit</button><br><br>
+          <button class="btn btn-red" onclick="deleteCity('${c.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function editCity(id){
+  let c=getCities().find(x=>x.id==id);
+  document.getElementById("cid").value=c.id;
+  document.getElementById("cname").value=c.name;
+  document.getElementById("ctype").value=c.type;
+  document.getElementById("cdesc").value=c.desc;
+  document.getElementById("ccontact").value=c.contact;
+}
+
+function deleteCity(id){
+  let list=getCities().filter(x=>x.id!=id);
+  saveCities(list); renderCities();
+}
+
+function resetForm(){
+  document.getElementById("cid").value="";
+  document.getElementById("cname").value="";
+  document.getElementById("ctype").value="Public Service";
+  document.getElementById("cdesc").value="";
+  document.getElementById("ccontact").value="";
+}
+
+// issues
+function renderIssues(){
+  let list=getIssues();
+  let area=document.getElementById("issueList");
+  area.innerHTML="";
+
+  list.forEach(i=>{
+    area.innerHTML+=`
+      <div class="list-item">
+        <div>
+          <b>${i.title}</b>
+          <p>${i.details}</p>
+          <small>Reported by: ${i.user}</small>
+        </div>
+        <div>
+          <button class="btn btn-green" onclick="resolveIssue('${i.id}')">Resolve</button><br><br>
+          <button class="btn btn-red" onclick="deleteIssue('${i.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function resolveIssue(id){
+  let list=getIssues();
+  let c=list.find(x=>x.id==id);
+  c.status="resolved";
+  saveIssues(list);
+  renderIssues();
+}
+
+function deleteIssue(id){
+  let list=getIssues().filter(x=>x.id!=id);
+  saveIssues(list);
+  renderIssues();
+}
+
+// navigation
+function gotoUser(){ location.href="user.html"; }
+function logout(){ sessionStorage.clear(); location.href="index.html"; }
+
+// init
+renderCities();
+renderIssues();
+
+</script>
+</body>
+</html>
